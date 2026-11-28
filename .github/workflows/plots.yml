@@ -1,0 +1,27 @@
+name: Plot runtime
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  plots:
+    runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest -v test_module
+      - run: python main.py
+      - name: Verify PNG outputs
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          for name in ('catplot.png', 'heatmap.png'):
+              path = Path(name)
+              assert path.stat().st_size > 1024, name
+              assert path.read_bytes().startswith(b'\x89PNG\r\n\x1a\n'), name
+          PY
