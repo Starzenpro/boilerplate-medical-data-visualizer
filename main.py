@@ -1,4 +1,4 @@
-rom medical_data_visualizer import draw_cat_plot, draw_heat_map
+from medical_data_visualizer import draw_cat_plot, draw_heat_map
 
 # Generate plots
 cat_fig = draw_cat_plot()
